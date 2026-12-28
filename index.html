@@ -239,10 +239,6 @@ body.playing .music::after{content:"";position:absolute;inset:-6px;border-radius
 <body class="locked">
 <div id="prog"></div>
 <button class="lang" id="langBtn" type="button" aria-label="Switch language">عربي</button>
-<button class="music" id="musicBtn" type="button" aria-label="Play or pause the song">
-  <svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L18.6 12z"/></svg>
-  <svg class="ic ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.6" y="6" width="2.8" height="12" rx="1.1"/><rect x="13.6" y="6" width="2.8" height="12" rx="1.1"/></svg>
-</button>
 
 <section class="cover" id="cover">
   <div class="frame"></div>
@@ -611,16 +607,41 @@ cover.addEventListener('click',openBook);
 
 /* ---------- music ---------- */
 var audio=$('song');
+audio.loop=true;                       /* one 60s song, no gap while she reads */
 function playMusic(){
   try{ audio.volume=0.85; var p=audio.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+}
+/* iOS keeps web audio muted when the ring/silent switch is off; a tiny
+   WebAudio buffer moves the session to playback so the song is heard anyway */
+function unlockAudioSession(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    if(!window.__ac) window.__ac=new AC();
+    var ac=window.__ac;
+    if(ac.state==='suspended'&&ac.resume) ac.resume();
+    var b=ac.createBuffer(1,1,22050), src=ac.createBufferSource();
+    src.buffer=b; src.connect(ac.destination); src.start(0);
+  }catch(e){}
 }
 audio.addEventListener('play',function(){ document.body.classList.add('playing'); });
 audio.addEventListener('pause',function(){ document.body.classList.remove('playing'); });
 audio.addEventListener('ended',function(){ document.body.classList.remove('playing'); });
-$('musicBtn').addEventListener('click',function(e){
-  e.stopPropagation();
-  if(audio.paused) playMusic(); else audio.pause();
-});
+
+/* the song starts on the very first touch anywhere on the page and then
+   plays on its own while she scrolls through all five pages */
+var unlockEvents=['touchstart','touchend','pointerdown','mousedown','click','keydown'];
+function startMusicOnce(){
+  unlockAudioSession();
+  playMusic();
+  if(!audio.paused){
+    for(var i=0;i<unlockEvents.length;i++){ document.removeEventListener(unlockEvents[i],startMusicOnce,true); }
+    document.removeEventListener('scroll',startMusicOnce,true);
+  }
+}
+for(var ui=0;ui<unlockEvents.length;ui++){ document.addEventListener(unlockEvents[ui],startMusicOnce,true); }
+document.addEventListener('scroll',startMusicOnce,true);
+window.addEventListener('load',function(){ setTimeout(playMusic,50); });
 
 /* ---------- progress ---------- */
 function progress(){
