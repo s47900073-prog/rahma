@@ -36,6 +36,7 @@ main:after{content:"";position:fixed;inset:0;pointer-events:none;background:radi
 .out .bub:before{content:"";position:absolute;top:0;right:-7px;width:14px;height:15px;background:#005C4B;clip-path:polygon(0 0,100% 0,0 100%)}
 .in .bub:before{content:"";position:absolute;top:0;left:-7px;width:14px;height:15px;background:#202C33;clip-path:polygon(100% 0,0 0,100% 100%)}
 .txt{white-space:pre-wrap;word-break:break-word;padding-bottom:2px}
+.txt.blurred{filter:blur(6px);-webkit-filter:blur(6px)}
 .meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;color:rgba(233,237,239,.62);line-height:1;margin-top:2px}
 .ticks{width:15px;height:9px;position:relative;display:inline-block}
 .ticks i{position:absolute;top:0;width:9px;height:6px;border-left:1.6px solid #53BDEB;border-bottom:1.6px solid #53BDEB;transform:rotate(-45deg)}
@@ -87,7 +88,7 @@ function stamp(){var h=clock.getHours(),m=clock.getMinutes();var ap=h>=12?'PM':'
 function bubble(m){
   var row=document.createElement('div'); row.className='row '+(m.from==='her'?'out':'in');
   var b=document.createElement('div'); b.className='bub';
-  var t=document.createElement('div'); t.className='txt'; t.textContent=m.text; b.appendChild(t);
+  var t=document.createElement('div'); t.className='txt'+(m.card?' blurred':''); t.textContent=m.text; b.appendChild(t);
   if(m.card){
     var a=document.createElement('a'); a.className='card'; a.href=PAGE;
     var l=document.createElement('a'); l.className='lnk'; l.href=PAGE; l.textContent='s47900073-prog.github.io/rahma/'; b.appendChild(l);
